@@ -48,7 +48,30 @@
         header nav a:hover {
             text-decoration: underline;
         }
+        header nav form {
+            display: inline;
+            margin: 0 0 0 25px;
+            padding: 0;
+            background: none;
+            box-shadow: none;
+        }
 
+        header nav form button[type="submit"] {
+            background: none;
+            border: none;
+            color: white;
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: normal;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        header nav form button[type="submit"]:hover {
+            background: none;
+            text-decoration: underline;
+        }
         /* Основна частина */
         main {
             max-width: 1100px;
@@ -447,10 +470,29 @@
     <nav>
         <a href="{{ url('/') }}">Головна</a>
         <a href="{{ route('flight.index') }}">Рейси</a>
+        <a href="{{ route('blog.index') }}">Блог</a>
         <a href="{{ url('/about') }}">Про застосунок</a>
         <a href="{{ url('/contact') }}">Контакти</a>
-        <a href="{{ route('stats.pages') }}">Статистика</a>
         <a href="{{ route('stats.flights') }}">Популярні рейси</a>
+
+        @auth
+            <a href="{{ route('stats.pages') }}">Статистика</a>
+            <a href="{{ route('flight.admin') }}">Керування рейсами</a>
+            <a href="{{ route('blog.admin') }}">Керування блогом</a>
+            <a href="{{ route('users.index') }}">Користувачі</a>
+            <a href="{{ route('profile.edit') }}">Мій профіль</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">
+                    Вийти ({{ auth()->user()->name }})
+                </button>
+            </form>
+        @endauth
+
+        @guest
+            <a href="{{ route('login') }}">Увійти</a>
+            <a href="{{ route('register') }}">Реєстрація</a>
+        @endguest
     </nav>
 
 </div>

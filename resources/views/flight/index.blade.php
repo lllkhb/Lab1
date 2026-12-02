@@ -118,11 +118,13 @@
         <a href="{{ request()->fullUrlWithQuery(['lang' => 'de']) }}" style="{{ ($locale ?? 'uk') === 'de' ? 'font-weight: bold; text-decoration: underline;' : '' }}">DE</a>
     </div>
 
-    <p>
-        <a href="{{ route('flight.create', ['lang' => $locale ?? 'uk']) }}" class="btn btn-primary">
-            {{ ($locale === 'en') ? 'Add new flight' : 'Додати рейс' }}
-        </a>
-    </p>
+    @auth
+        <p>
+            <a href="{{ route('flight.create', ['lang' => $locale ?? 'uk']) }}" class="btn btn-primary">
+                {{ ($locale === 'en') ? 'Add new flight' : 'Додати рейс' }}
+            </a>
+        </p>
+    @endauth
 
     <table class="hotel-table">
         <thead>
@@ -132,13 +134,14 @@
             <th>{{ ($locale === 'en') ? 'Aircraft' : 'Літак' }}</th>
             <th>{{ ($locale === 'en') ? 'Departure' : 'Виліт' }}</th>
             <th>{{ ($locale === 'en') ? 'Arrival' : 'Прибуття' }}</th>
-            <th>{{ ($locale === 'en') ? 'Actions' : 'Дії' }}</th>
+            @auth
+                <th>{{ ($locale === 'en') ? 'Actions' : 'Дії' }}</th>
+            @endauth
         </tr>
         </thead>
         <tbody>
         @foreach ($flights as $flight)
             @php
-                // Шукаємо переклад для поточної мови, якщо немає — беремо українську (fallback)
                 $translation = $flight->translations->where('locale', $locale)->first()
                     ?? $flight->translations->where('locale', 'uk')->first();
             @endphp
@@ -156,9 +159,11 @@
                 <td>{{ $translation?->aircraft_model ?? $flight->aircraft_model }}</td>
                 <td>{{ $flight->departure_date->format('d.m.Y') }} {{ substr($flight->departure_time, 0, 5) }}</td>
                 <td>{{ $flight->arrival_date->format('d.m.Y') }} {{ substr($flight->arrival_time, 0, 5) }}</td>
-                <td>
-                    <a href="{{ route('flight.edit', $flight) }}">{{ ($locale === 'en') ? 'Edit' : 'Редагувати' }}</a>
-                </td>
+                @auth
+                    <td>
+                        <a href="{{ route('flight.edit', $flight) }}">{{ ($locale === 'en') ? 'Edit' : 'Редагувати' }}</a>
+                    </td>
+                @endauth
             </tr>
         @endforeach
         </tbody>
