@@ -3,8 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Система продажу авіаквитків')</title>
+    <title>@yield('title', 'Система продажу авіаквитків') · SkyTicket</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
 
     @vite([
     'resources/css/app.css',
@@ -12,518 +17,580 @@
     ])
 
     <style>
+        :root {
+            --ink: #0F2B46;
+            --ink-2: #18395A;
+            --sky: #F2F5F9;
+            --paper: #FFFFFF;
+            --line: #DCE3EB;
+            --muted: #5D6E80;
+            --signal: #FFC52E;
+            --danger: #C43D3D;
+            --ok: #1F7A4D;
+
+            --font-display: 'Unbounded', 'Segoe UI', sans-serif;
+            --font-body: 'Manrope', 'Segoe UI', Arial, sans-serif;
+            --radius: 12px;
+            --wrap: 1320px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f2f6fa;
-            color: #222;
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.55;
+            background: var(--sky);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Верхнє меню */
-        header {
-            background-color: #123b63;
-            padding: 20px 40px;
-            color: white;
+        a { color: var(--ink); }
+
+        :focus-visible {
+            outline: 3px solid var(--signal);
+            outline-offset: 2px;
         }
 
-        .header-content {
-            max-width: 1100px;
-            margin: auto;
+        .wrap {
+            max-width: var(--wrap);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .site-header { background: var(--ink); color: #fff; }
+
+        .topbar {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 32px;
+            min-height: 72px;
         }
 
         .logo {
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        header nav a {
-            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 20px;
+            color: #fff;
             text-decoration: none;
-            margin-left: 25px;
+            white-space: nowrap;
         }
 
-        header nav a:hover {
-            text-decoration: underline;
-        }
-        header nav form {
-            display: inline;
-            margin: 0 0 0 25px;
-            padding: 0;
-            background: none;
-            box-shadow: none;
+        .logo__mark { color: var(--signal); font-size: 22px; }
+
+        .nav {
+            display: flex;
+            align-self: stretch;
+            gap: 4px;
+            flex: 1;
+            overflow-x: auto;
+            scrollbar-width: none;
         }
 
-        header nav form button[type="submit"] {
+        .nav a {
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #C9D6E3;
+            text-decoration: none;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            border-top: 3px solid transparent;
+        }
+
+        .nav a:hover { color: #fff; }
+
+        .nav a.is-active {
+            color: #fff;
+            border-bottom-color: var(--signal);
+        }
+
+        .account {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            white-space: nowrap;
+        }
+
+        .account__name { font-weight: 700; font-size: 15px; }
+
+        .role {
+            display: inline-block;
+            padding: 2px 10px;
+            border: 1px solid var(--signal);
+            border-radius: 999px;
+            color: var(--signal);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .account form { margin: 0; }
+
+        .account a,
+        .account button {
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
             background: none;
-            border: none;
-            color: white;
-            font-family: inherit;
-            font-size: inherit;
-            font-weight: normal;
-            padding: 0;
-            margin: 0;
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 8px;
+            padding: 7px 14px;
             cursor: pointer;
         }
 
-        header nav form button[type="submit"]:hover {
-            background: none;
-            text-decoration: underline;
-        }
-        /* Основна частина */
-        main {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-            min-height: 400px;
+        .account a:hover,
+        .account button:hover { border-color: #fff; }
+
+        .account .account__primary {
+            background: var(--signal);
+            border-color: var(--signal);
+            color: var(--ink);
         }
 
-        /* Заголовки сторінок */
-        main h1 {
-            font-size: 26px;
-            font-weight: bold;
-            color: #123b63;
-            margin-top: 0;
-            margin-bottom: 14px;
+        .toolbar { background: var(--ink-2); }
+
+        .toolbar .wrap {
+            display: flex;
+            gap: 4px;
+            min-height: 46px;
+            overflow-x: auto;
+            scrollbar-width: none;
         }
 
-        /* Перемикач мови */
-        .lang-switcher {
-            margin-bottom: 18px;
+        .toolbar a {
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
             font-size: 14px;
+            font-weight: 600;
+            color: #C9D6E3;
+            text-decoration: none;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            border-top: 3px solid transparent;
+        }
+
+        .toolbar a:hover { color: #fff; }
+        .toolbar a.is-active { color: #fff; border-bottom-color: var(--signal); }
+
+        main.wrap {
+            padding-top: 40px;
+            padding-bottom: 64px;
+            min-height: 60vh;
+        }
+
+        main h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: clamp(26px, 3.4vw, 34px);
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+            margin: 0 0 20px;
+            color: var(--ink);
+        }
+
+        main h2, main h3 {
+            font-weight: 800;
+            font-size: 20px;
+            margin: 32px 0 12px;
+            color: var(--ink);
+        }
+
+        main p, main ul { max-width: 72ch; }
+
+        main ul {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 20px 16px 36px;
+        }
+
+        .lang-switcher {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--muted);
         }
 
         .lang-switcher a {
-            color: #123b63;
-            text-decoration: none;
-            padding: 2px 6px;
-            border-radius: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            text-decoration: none !important;
+            font-weight: 700 !important;
+            font-size: 13px;
         }
 
-        .lang-switcher a:hover {
-            background-color: #e8eff6;
+        .flash {
+            margin: 0 0 24px;
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            border: 1px solid #BFE3CF;
+            background: #EAF7F0;
+            color: var(--ok);
+            font-weight: 600;
         }
 
-        /* Кнопка "Додати рейс" та інші основні кнопки-посилання */
-        a[href*="/flight/create"], .btn-add, .btn-primary {
-            display: inline-block;
-            background-color: #123b63;
-            color: #ffffff !important;
-            padding: 10px 18px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
+        .error, .text-danger, .invalid-feedback {
+            color: var(--danger);
             font-size: 14px;
-            margin: 6px 0 18px 0;
-            transition: background-color 0.2s;
+            font-weight: 600;
+            margin: 4px 0 12px;
         }
 
-        a[href*="/flight/create"]:hover, .btn-add:hover, .btn-primary:hover {
-            background-color: #0d2a47;
-        }
-
-        /* Таблиця рейсів */
         table {
             width: 100%;
-            border-collapse: collapse;
-            background-color: #ffffff;
-            border-radius: 8px;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            margin-bottom: 20px;
+            margin-bottom: 24px;
         }
 
-        table thead {
-            background-color: #123b63;
-            color: #ffffff;
-        }
+        table thead { background: #F7F9FC; }
 
         table th {
-            padding: 12px 16px;
+            padding: 12px 14px;
             text-align: left;
-            font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
         }
 
+        table th a { color: var(--muted); text-decoration: none; }
+
         table td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #e1e8f0;
-            font-size: 14px;
-            color: #222;
+            padding: 12px 14px;
+            font-size: 15px;
+            border-bottom: 1px solid #EDF1F5;
             vertical-align: middle;
         }
 
-        table tbody tr:nth-child(even) {
-            background-color: #f8fafc;
-        }
+        table tbody tr:last-child td { border-bottom: 0; }
+        table tbody tr:hover { background: #F8FAFD; }
 
-        table tbody tr:hover {
-            background-color: #eef4fa;
-        }
+        table td a { font-weight: 700; text-decoration: none; }
+        table td a:hover { text-decoration: underline; }
 
-        table td a {
-            color: #123b63;
-            font-weight: bold;
-            text-decoration: none;
-        }
+        .hotel-table td { white-space: nowrap; }
 
-        table td a:hover {
-            text-decoration: underline;
-        }
-
-        /* Кнопка "Редагувати" у таблиці */
-        table td a[href*="/edit"], .btn-edit {
-            display: inline-block;
-            background-color: #e8eff6;
-            color: #123b63 !important;
-            border: 1px solid #c5d3e0;
-            padding: 6px 12px;
-            border-radius: 4px;
-            font-size: 13px;
-            font-weight: bold;
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-
-        table td a[href*="/edit"]:hover, .btn-edit:hover {
-            background-color: #123b63;
-            color: #ffffff !important;
-            border-color: #123b63;
-        }
-
-        /* Форми створення та редагування (create / edit) */
-        main form {
-            background-color: #ffffff;
-            padding: 28px 32px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-            max-width: 760px;
-            margin-top: 16px;
-            margin-bottom: 30px;
-        }
-
-        /* Якщо це маленька форма видалення всередині таблиці чи сторінки show */
-        form[action*="destroy"] {
-            background: transparent;
-            padding: 0;
-            box-shadow: none;
-            margin: 10px 0;
-            display: inline-block;
-        }
-
-        fieldset {
-            border: 1px solid #c5d3e0;
-            border-radius: 6px;
-            padding: 18px 22px 10px 22px;
-            margin-bottom: 20px;
-            background-color: #f8fafc;
-        }
-
-        legend {
-            font-weight: bold;
-            color: #123b63;
-            padding: 0 8px;
+        .hotel-table td:nth-child(2) {
+            white-space: normal;
+            min-width: 220px;
+            font-weight: 800;
             font-size: 15px;
         }
 
-        form div, form p {
-            margin-bottom: 14px;
+        .hotel-table td small {
+            color: var(--muted);
+            white-space: normal;
         }
+
+        .hotel-table td:first-child a {
+            display: inline-block;
+            min-width: 34px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #EEF2F7;
+            text-align: center;
+        }
+
+        .btn-primary,
+        a[href*="/flight/create"],
+        a[href*="/tickets/create"],
+        main button[type="submit"],
+        main input[type="submit"] {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--signal);
+            color: var(--ink) !important;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: filter .15s ease;
+        }
+
+        .btn-primary:hover,
+        a[href*="/flight/create"]:hover,
+        a[href*="/tickets/create"]:hover,
+        main button[type="submit"]:hover { filter: brightness(.95); }
+
+        table a[href*="/tickets/create"] { padding: 7px 14px; font-size: 14px; }
+
+        a[href$="/edit"],
+        .btn-edit {
+            display: inline-block;
+            padding: 7px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--paper);
+            color: var(--ink) !important;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none !important;
+        }
+
+        a[href$="/edit"]:hover, .btn-edit:hover { border-color: var(--ink); }
+
+        main a[href$="/flight"], main a[href$="/tickets"] { font-weight: 700; }
+
+        main form:has(input[value="DELETE"]) {
+            display: inline-block;
+            background: none;
+            border: 0;
+            padding: 0;
+            margin: 0;
+            max-width: none;
+        }
+
+        main form:has(input[value="DELETE"]) button {
+            background: var(--paper);
+            color: var(--danger) !important;
+            border: 1px solid #EBC3C3;
+            padding: 7px 14px;
+            font-size: 14px;
+        }
+
+        main form:has(input[value="DELETE"]) button:hover {
+            background: var(--danger);
+            color: #fff !important;
+            filter: none;
+        }
+
+        main form {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 28px 32px;
+            max-width: 720px;
+            margin: 16px 0 32px;
+        }
+
+        fieldset {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 20px 6px;
+            margin: 0 0 20px;
+        }
+
+        legend { font-weight: 800; padding: 0 6px; }
 
         label {
             display: block;
-            font-weight: bold;
             font-size: 14px;
-            color: #222;
-            margin-bottom: 6px;
+            font-weight: 700;
+            margin: 16px 0 6px;
         }
 
-        input[type="text"],
-        input[type="date"],
-        input[type="time"],
-        input[type="number"],
-        select,
-        textarea {
+        main form > label:first-of-type { margin-top: 0; }
+
+        input[type="text"], input[type="email"], input[type="password"],
+        input[type="date"], input[type="time"], input[type="number"],
+        select, textarea {
             width: 100%;
-            max-width: 100%;
-            padding: 9px 12px;
-            border: 1px solid #c5d3e0;
-            border-radius: 5px;
-            font-size: 14px;
-            color: #222;
-            background-color: #ffffff;
-            box-sizing: border-box;
-            margin-top: 4px;
-            margin-bottom: 10px;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            min-height: 46px;
+            padding: 10px 14px;
+            border: 1px solid #C9D3DE;
+            border-radius: 10px;
+            background: #fff;
+            font: inherit;
+            font-size: 15px;
+            color: var(--ink);
         }
+
+        textarea { min-height: 120px; }
 
         input:focus, select:focus, textarea:focus {
             outline: none;
-            border-color: #123b63;
-            box-shadow: 0 0 0 3px rgba(18, 59, 99, 0.15);
+            border-color: var(--ink);
+            box-shadow: 0 0 0 3px rgba(255, 197, 46, .55);
         }
 
-        input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: #123b63;
-            vertical-align: middle;
-            margin-right: 6px;
-            cursor: pointer;
+        input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
+
+        main form button[type="submit"] { margin-top: 20px; }
+
+        main form.filter-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 4px 16px;
+            align-items: end;
+            max-width: none;
+            padding: 20px 24px;
         }
 
-        /* Кнопки відправки форми ("Зберегти зміни", "Створити") */
-        button[type="submit"],
-        input[type="submit"],
-        form button {
-            display: inline-block;
-            background-color: #123b63;
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 14px;
-            padding: 10px 22px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: background-color 0.2s;
-        }
+        .filter-form label { margin-top: 0; }
+        .filter-form button[type="submit"] { margin-top: 0; }
+        .filter-form .btn-reset { margin-left: 10px; font-weight: 700; }
 
-        button[type="submit"]:hover,
-        form button:hover {
-            background-color: #0d2a47;
-        }
-
-        /* Червона кнопка видалення */
-        form[action*="destroy"] button {
-            background-color: #dc2626;
-        }
-
-        form[action*="destroy"] button:hover {
-            background-color: #b91c1c;
-        }
-
-        /* Повідомлення про помилки валідації */
-        .error, .text-danger, .invalid-feedback {
-            color: #dc2626;
-            font-size: 13px;
-            margin-top: -6px;
-            margin-bottom: 10px;
-        }
-
-        /* Пагінація */
         .pagination {
             display: flex;
-            gap: 4px;
+            gap: 6px;
             list-style: none;
             padding: 0;
-            margin: 20px 0;
+            margin: 8px 0 24px;
+            background: none;
+            border: 0;
         }
 
         .pagination li a,
         .pagination li span {
             display: block;
-            padding: 4px 10px;
-            font-size: 14px;
-            border: 1px solid #c5d3e0;
-            border-radius: 4px;
-            background: #fff;
-            color: #123b63;
+            min-width: 38px;
+            padding: 7px 12px;
+            text-align: center;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--paper);
+            font-weight: 700;
             text-decoration: none;
         }
 
-        .pagination li a:hover {
-            background: #e8eff6;
-        }
+        .pagination li.active span { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .pagination li.disabled span { color: #A8B4C0; }
 
-        .pagination li.active span {
-            background: #123b63;
-            border-color: #123b63;
-            color: #fff;
-        }
-
-        .pagination li.disabled span {
-            color: #9aa9b8;
-            background: #f2f6fa;
-        }
-
-        /* Footer */
-        footer {
-            background-color: #123b63;
-            color: white;
-            text-align: center;
-            padding: 25px;
-            margin-top: 40px;
-        }
-
-        .footer-title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .footer-text {
-            color: #cbd9e6;
-            font-size: 14px;
-        }
-
-        main h2, main h3 {
-            font-size: 20px;
-            color: #123b63;
-            margin-top: 24px;
-            margin-bottom: 12px;
-            border-bottom: 2px solid #e1e8f0;
-            padding-bottom: 6px;
-            max-width: 760px;
-        }
-
-        main p, main ul {
+        .site-footer {
+            background: var(--ink);
+            color: #C9D6E3;
             font-size: 15px;
-            line-height: 1.6;
-            margin: 8px 0;
-            max-width: 760px;
         }
 
-        /* Список тарифів на сторінці деталей */
-        main ul {
-            background: #ffffff;
-            padding: 16px 20px 16px 36px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-            border: 1px solid #e1e8f0;
+        .site-footer .wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            padding-top: 48px;
+            padding-bottom: 48px;
         }
 
-        main ul li {
+        .site-footer .logo {
+            font-size: 22px;
             margin-bottom: 6px;
         }
 
-        main a[href*="/edit"] {
-            display: inline-block;
-            background-color: #123b63;
-            color: #ffffff !important;
-            padding: 9px 18px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            margin-top: 14px;
-            margin-right: 10px;
-            transition: background-color 0.2s;
+        @media (max-width: 900px) {
+            .topbar { flex-wrap: wrap; gap: 0 16px; padding-top: 12px; }
+            .nav { order: 3; flex-basis: 100%; min-height: 48px; }
+            .account { margin-left: auto; }
+            .account__name { display: none; }
+            main form { padding: 20px; }
+            table { display: block; overflow-x: auto; }
+            table th, table td { white-space: nowrap; }
         }
 
-        main a[href*="/edit"]:hover {
-            background-color: #0d2a47;
-        }
-
-        main a[href$="/flight"] {
-            display: inline-block;
-            background-color: #e8eff6;
-            color: #123b63 !important;
-            border: 1px solid #c5d3e0;
-            padding: 8px 16px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            margin-top: 14px;
-            margin-right: 10px;
-            transition: background-color 0.2s;
-        }
-
-        main a[href$="/flight"]:hover {
-            background-color: #d5e3f0;
-        }
-
-        main form:has(input[value="DELETE"]) {
-            background: transparent;
-            padding: 0;
-            box-shadow: none;
-            margin: 14px 0 0 0;
-            display: inline-block;
-            max-width: none;
-        }
-
-        main form:has(input[value="DELETE"]) button {
-            background-color: #dc2626;
-            margin-top: 0;
-            padding: 9px 18px;
-        }
-
-        main form:has(input[value="DELETE"]) button:hover {
-            background-color: #b91c1c;
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
         }
     </style>
 </head>
 
 <body>
 
-<header>
-<div class="header-content">
+<header class="site-header">
+    <div class="wrap topbar">
+        <a class="logo" href="{{ url('/') }}">
+            <span class="logo__mark" aria-hidden="true">✈</span> SkyTicket
+        </a>
 
-    <div class="logo">
-        ✈ SkyTicket
+        <nav class="nav" aria-label="Основне меню">
+            <a href="{{ url('/') }}" class="{{ request()->is('/') ? 'is-active' : '' }}">Головна</a>
+            <a href="{{ route('flight.index') }}" class="{{ request()->routeIs('flight.index', 'flight.show') ? 'is-active' : '' }}">Рейси</a>
+            <a href="{{ route('stats.flights') }}" class="{{ request()->routeIs('stats.flights') ? 'is-active' : '' }}">Популярні рейси</a>
+            <a href="{{ route('blog.index') }}" class="{{ request()->routeIs('blog.index', 'blog.show') ? 'is-active' : '' }}">Блог</a>
+            <a href="{{ url('/about') }}" class="{{ request()->is('about') ? 'is-active' : '' }}">Про нас</a>
+            <a href="{{ url('/contact') }}" class="{{ request()->is('contact') ? 'is-active' : '' }}">Контакти</a>
+        </nav>
+
+        <div class="account">
+            @auth
+                <span class="account__name">{{ auth()->user()->name }}</span>
+                @foreach (auth()->user()->getRoleNames() as $role)
+                    <span class="role">{{ $role }}</span>
+                @endforeach
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit">Вийти</button>
+                </form>
+            @endauth
+
+            @guest
+                <a href="{{ route('login') }}">Увійти</a>
+                <a href="{{ route('register') }}" class="account__primary">Реєстрація</a>
+            @endguest
+        </div>
     </div>
 
-    <nav>
-        <a href="{{ url('/') }}">Головна</a>
-        <a href="{{ route('flight.index') }}">Рейси</a>
-        <a href="{{ route('blog.index') }}">Блог</a>
-        <a href="{{ url('/about') }}">Про застосунок</a>
-        <a href="{{ url('/contact') }}">Контакти</a>
-        <a href="{{ route('stats.flights') }}">Популярні рейси</a>
-
-        @auth
-            <a href="{{ route('stats.pages') }}">Статистика</a>
-            <a href="{{ route('flight.admin') }}">Керування рейсами</a>
-            <a href="{{ route('blog.admin') }}">Керування блогом</a>
-            <a href="{{ route('users.index') }}">Користувачі</a>
-            <a href="{{ route('profile.edit') }}">Мій профіль</a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit">
-                    Вийти ({{ auth()->user()->name }})
-                </button>
-            </form>
-        @endauth
-
-        @guest
-            <a href="{{ route('login') }}">Увійти</a>
-            <a href="{{ route('register') }}">Реєстрація</a>
-        @endguest
-    </nav>
-
-</div>
+    @auth
+        <nav class="toolbar" aria-label="Мої розділи">
+            <div class="wrap">
+                <a href="{{ route('cabinet') }}" class="{{ request()->routeIs('cabinet') ? 'is-active' : '' }}">Кабінет</a>
+                @can('tickets.view-all')
+                    <a href="{{ route('tickets.index') }}" class="{{ request()->routeIs('tickets.*') ? 'is-active' : '' }}">Продані квитки</a>
+                @elsecan('tickets.view-own')
+                    <a href="{{ route('tickets.index') }}" class="{{ request()->routeIs('tickets.*') ? 'is-active' : '' }}">Мої квитки</a>
+                @endcan
+                @can('flights.manage')
+                    <a href="{{ route('flight.admin') }}" class="{{ request()->routeIs('flight.admin', 'flight.create', 'flight.edit') ? 'is-active' : '' }}">Керування рейсами</a>
+                @endcan
+                @canany(['createPost', 'updatePost'])
+                    <a href="{{ route('blog.admin') }}" class="{{ request()->routeIs('blog.admin', 'blog.create', 'blog.edit') ? 'is-active' : '' }}">Керування блогом</a>
+                @endcanany
+                @can('manageFilters')
+                    <a href="{{ route('filters.index') }}" class="{{ request()->routeIs('filters.*') ? 'is-active' : '' }}">Мітки блогу</a>
+                @endcan
+                @can('stats.view')
+                    <a href="{{ route('stats.pages') }}" class="{{ request()->routeIs('stats.pages', 'stats.detail') ? 'is-active' : '' }}">Статистика</a>
+                @endcan
+                @role('admin')
+                <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'is-active' : '' }}">Користувачі</a>
+                @endrole
+                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'is-active' : '' }}">Профіль</a>
+            </div>
+        </nav>
+    @endauth
 </header>
 
+<main class="wrap">
+    @if (session('success'))
+        <p class="flash">{{ session('success') }}</p>
+    @endif
+    @if (session('status'))
+        <p class="flash">{{ session('status') }}</p>
+    @endif
 
-<main>
-@if (session('success'))
-    <p style="background:#d4edda; color:#155724; padding:10px; border-radius:5px;">
-        {{ session('success') }}
-    </p>
-@endif
-@yield('content')
+    @yield('content')
 </main>
 
-
-<footer>
-
-<div class="footer-title">
-    ✈ SkyTicket
-</div>
-
-<div class="footer-text">
-    Система продажу авіаквитків
-</div>
-
-<div class="footer-text">
-    Виконала Сидорук Оля, РС-31
-</div>
-
+<footer class="site-footer">
+    <div class="wrap">
+        <span class="logo"><span class="logo__mark" aria-hidden="true">✈</span> SkyTicket</span>
+        <span>Система продажу авіаквитків</span>
+        <span>Виконала Сидорук Оля, РС-31</span>
+    </div>
 </footer>
+
 @stack('scripts')
 </body>
 </html>

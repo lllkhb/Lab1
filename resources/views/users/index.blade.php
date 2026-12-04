@@ -8,19 +8,42 @@
             <th>№</th>
             <th>Ім'я</th>
             <th>Зареєстровано</th>
+            <th>Ролі</th>
+            <th>Дії</th>
         </tr>
         </thead>
         <tbody>
         @forelse ($users as $i => $user)
             <tr>
                 <td>{{ $users->firstItem() + $i }}</td>
-                <td>{{ $user->name }}</td><td>
-                    {{ $user->created_at->format('d.m.Y') }}
+                <td>{{ $user->name }}</td>
+                <td>{{ $user->created_at->format('d.m.Y') }}</td>
+                <td>
+                    {{ $user->getRoleNames()->implode(', ') ?: '—' }}
+                </td>
+                <td>
+                    @can('update', $user)
+                        <a href="{{ route('users.edit', $user) }}">
+                            Редагувати
+                        </a>
+                    @endcan
+                    @can('delete', $user)
+                        <form
+                            method="POST"
+                            action="{{ route('users.destroy', $user) }}"
+                        >
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit">
+                                Видалити
+                            </button>
+                        </form>
+                    @endcan
                 </td>
             </tr>
         @empty
             <tr>
-                <td colspan="3"> Користувачів немає.</td>
+                <td colspan="5">Користувачів немає.</td>
             </tr>
         @endforelse
         </tbody>
