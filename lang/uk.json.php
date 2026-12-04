@@ -1,0 +1,12 @@
+{
+"Log in": "Увійти",
+"Register": "Зареєструватися",
+"Email": "Електронна пошта",
+"Password": "Пароль",
+"Confirm Password": "Підтвердіть пароль",
+"Remember me": "Запам’ятати мене",
+"Forgot your password?": "Забули пароль?",
+"Reset Password": "Скинути пароль",
+"Profile": "Профіль",
+"Log Out": "Вийти"
+}

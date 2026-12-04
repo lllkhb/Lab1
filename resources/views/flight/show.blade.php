@@ -53,14 +53,18 @@
         @endif
 
         <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e1e8f0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <a href="{{ route('flight.edit', $flight) }}" style="margin: 0;">Редагувати</a>
+            @auth
+                <a href="{{ route('flight.edit', $flight) }}" style="margin: 0;">Редагувати</a>
+            @endauth
             <a href="{{ route('flight.index') }}" style="margin: 0;">Повернутися до списку</a>
 
-            <form action="{{ route('flight.destroy', $flight) }}" method="POST" style="margin: 0; margin-left: auto;" onsubmit="return confirm('Ви впевнені, що хочете видалити цей рейс?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit">Видалити</button>
-            </form>
+            @auth
+                <form action="{{ route('flight.destroy', $flight) }}" method="POST" style="margin: 0; margin-left: auto;" onsubmit="return confirm('Ви впевнені, що хочете видалити цей рейс?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit">Видалити</button>
+                </form>
+            @endauth
         </div>
     </div>
 @endsection
