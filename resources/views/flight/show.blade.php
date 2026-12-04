@@ -53,18 +53,21 @@
         @endif
 
         <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e1e8f0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            @auth
+            @can('flights.manage')
                 <a href="{{ route('flight.edit', $flight) }}" style="margin: 0;">Редагувати</a>
-            @endauth
+            @endcan
+                @can('create', [App\Models\Ticket::class, $flight])
+                    <a href="{{ route('tickets.create', $flight) }}" class="btn-primary" style="margin: 0;">Купити квиток</a>
+                @endcan
             <a href="{{ route('flight.index') }}" style="margin: 0;">Повернутися до списку</a>
 
-            @auth
+                @can('flights.manage')
                 <form action="{{ route('flight.destroy', $flight) }}" method="POST" style="margin: 0; margin-left: auto;" onsubmit="return confirm('Ви впевнені, що хочете видалити цей рейс?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit">Видалити</button>
                 </form>
-            @endauth
+                @endcan
         </div>
     </div>
 @endsection

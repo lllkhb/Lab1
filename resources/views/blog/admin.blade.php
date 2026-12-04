@@ -128,15 +128,17 @@
                 <td>{{ $blog->dt_created->format('d.m.Y') }}
                 </td>
                 <td>
-                    <a href="{{ route('blog.edit', $blog) }}">
-                        Редагувати
-                    </a>
+                    @can('update', $blog)
+                        <a href="{{ route('blog.edit', $blog) }}"> Редагувати </a>
+                    @endcan
+                    @can('delete', $blog)
                     <form method="POST"
                           action="{{ route('blog.destroy', $blog) }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Видалити</button>
                     </form>
+                        @endcan
                 </td>
             </tr>
         @empty

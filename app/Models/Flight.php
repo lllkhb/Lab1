@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 class Flight extends Model
 {
     protected $fillable = [
@@ -59,5 +60,14 @@ class Flight extends Model
     {
         return $this->belongsToMany(Tariff::class, 'flight_tariff')
             ->withPivot('price');
+    }
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
+
+    public function hasDeparted(): bool
+    {
+        return Carbon::parse($this->departure_date->format('Y-m-d') . ' ' . $this->departure_time)->isPast();
     }
 }
