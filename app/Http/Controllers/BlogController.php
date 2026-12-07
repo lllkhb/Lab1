@@ -8,6 +8,7 @@ use App\Http\Requests\BlogRequest;
 use App\Models\Category;
 use App\Models\Filter;
 use App\Queries\BlogFilter;
+use Illuminate\Support\Facades\Gate;
 
 
 class BlogController extends Controller
@@ -46,6 +47,7 @@ class BlogController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Blog::class);
         return view('blog.create', [
             'categories' => Category::orderBy('category_name')
                 ->pluck('category_name', 'category_id'),
@@ -58,6 +60,7 @@ class BlogController extends Controller
      */
     public function store(BlogRequest $request)
     {
+        Gate::authorize('create', Blog::class);
         $data = $request->validated();
         $blog = Blog::create([
             ...(\illuminate\Support\Arr::except($data, ['filters'])),
@@ -80,6 +83,7 @@ class BlogController extends Controller
      */
     public function edit(Blog $blog)
     {
+        Gate::authorize('update', $blog);
         $blog->load('filters');
         return view('blog.edit', [
             'blog' => $blog,
@@ -102,6 +106,7 @@ class BlogController extends Controller
      */
     public function update(BlogRequest $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
         $data = $request->validated();
         $blog->update(
             \Illuminate\Support\Arr::except(
@@ -120,6 +125,7 @@ class BlogController extends Controller
      */
     public function destroy(Blog $blog)
     {
+        Gate::authorize('delete', $blog);
         $blog->delete();
         return redirect()->route('blog.index');
     }
@@ -154,6 +160,7 @@ class BlogController extends Controller
 
         public function tags(Blog $blog)
     {
+        Gate::authorize('update', $blog);
         $blog->load('filters');
         return view('blog.tags', [
             'blog' => $blog,
@@ -168,6 +175,7 @@ class BlogController extends Controller
 
     public function tagsStore(Request $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
         $data = $request->validate([
             'filters' => ['sometimes', 'array'],
             'filters.*' => [
